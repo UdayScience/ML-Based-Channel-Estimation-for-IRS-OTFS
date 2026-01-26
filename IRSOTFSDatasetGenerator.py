@@ -238,6 +238,35 @@ def load_and_group_from_mat(mat_file_path, snr_db=20):
     
 
 
+def load_dataset_auto(path, snr_db=20):
+
+    ext = os.path.splitext(path)[1].lower()
+
+    if ext in [".h5", ".hdf5"]:
+
+        with h5py.File(path, "r") as f:
+            keys = list(f.keys())
+
+        # New format has direct datasets
+        if "y_p" in keys and "h_w" in keys:
+            print("Detected NEW Torch HDF5 dataset format.")
+            return load_and_group_from_h5(path, snr_db)
+
+        # Old MATLAB -v7.3 format is also HDF5 but has all_data struct
+        elif "all_data" in keys:
+            print("Detected OLD MATLAB HDF5 (.mat) dataset format.")
+            return load_and_group_from_mat(path, snr_db)
+
+        else:
+            raise RuntimeError("Unknown HDF5 file structure!")
+
+    elif ext == ".mat":
+        print("Detected MATLAB .mat file.")
+        return load_and_group_from_mat(path, snr_db)
+
+    else:
+        raise RuntimeError("Unknown file type!")
+
 # ============================================================
 #                     MAIN SCRIPT
 # ============================================================
