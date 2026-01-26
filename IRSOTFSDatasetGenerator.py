@@ -342,6 +342,18 @@ def main():
                 Y_sum += Y * phi
                 h_w_sum += Y * phi
 
+            # Compute channel power
+            power = torch.sum(torch.abs(h_w_sum)**2)
+
+            # Avoid division by zero
+            power = torch.clamp(power, min=1e-12)
+
+            # Normalize channel to unit energy
+            norm = torch.sqrt(power)
+
+            h_w_sum = h_w_sum / norm
+            Y_sum   = Y_sum   / norm
+
             y_list.append(Y_sum)
             h_list.append(h_w_sum)
 
